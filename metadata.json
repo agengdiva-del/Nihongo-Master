@@ -1,0 +1,8 @@
+{
+  "name": "Nihongo Master",
+  "description": "Aplikasi belajar bahasa Jepang interaktif dengan Hiragana, Katakana, Kanji, Kosakata Harian, Latihan Menulis, dan sistem gamifikasi untuk pemula.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

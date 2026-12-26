@@ -1,0 +1,149 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build Nihongo Master APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install ImageMagick for launcher icons
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: Install npm dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build web app (dist/)
+        run: npm run build
+
+      - name: Add Android platform if missing
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Sync built web assets to Android
+        run: npx cap sync android
+
+      - name: Generate Nihongo Master APK launcher icons & splash
+        run: |
+          RES_DIR="android/app/src/main/res"
+          SRC_ICON="resources/icon-only.png"
+          SRC_FG="resources/icon-foreground.png"
+          SRC_BG="resources/icon-background.png"
+          SRC_SPLASH="resources/splash.png"
+
+          declare -A LEGACY_SIZES=( [mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192 )
+          declare -A FG_SIZES=( [mdpi]=108 [hdpi]=162 [xhdpi]=216 [xxhdpi]=324 [xxxhdpi]=432 )
+
+          for DENSITY in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "${RES_DIR}/mipmap-${DENSITY}"
+            SZ="${LEGACY_SIZES[$DENSITY]}"
+            FG_SZ="${FG_SIZES[$DENSITY]}"
+
+            # Rounded-square launcher icon
+            R=$(( SZ * 22 / 100 ))
+            convert "${SRC_ICON}" -resize "${SZ}x${SZ}" \
+              \( -size "${SZ}x${SZ}" xc:black -fill white -draw "roundrectangle 0,0 $((SZ-1)),$((SZ-1)) ${R},${R}" \) \
+              -alpha off -compose CopyOpacity -composite \
+              "${RES_DIR}/mipmap-${DENSITY}/ic_launcher.png"
+
+            # Circular round launcher icon
+            HALF=$(( SZ / 2 ))
+            convert "${SRC_ICON}" -resize "${SZ}x${SZ}" \
+              \( -size "${SZ}x${SZ}" xc:black -fill white -draw "circle ${HALF},${HALF} ${HALF},0" \) \
+              -alpha off -compose CopyOpacity -composite \
+              "${RES_DIR}/mipmap-${DENSITY}/ic_launcher_round.png"
+
+            # Adaptive icon foreground & background layers (seamless crimson gradient)
+            convert "${SRC_FG}" -resize "${FG_SZ}x${FG_SZ}" "${RES_DIR}/mipmap-${DENSITY}/ic_launcher_foreground.png"
+            convert "${SRC_BG}" -resize "${FG_SZ}x${FG_SZ}" "${RES_DIR}/mipmap-${DENSITY}/ic_launcher_background.png"
+          done
+
+          # Adaptive icon XML (Android 8+)
+          mkdir -p "${RES_DIR}/mipmap-anydpi-v26"
+          cat > "${RES_DIR}/mipmap-anydpi-v26/ic_launcher.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@mipmap/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          XML
+
+          cat > "${RES_DIR}/mipmap-anydpi-v26/ic_launcher_round.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@mipmap/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          XML
+
+          # Brand crimson adaptive background color fallback
+          mkdir -p "${RES_DIR}/values"
+          cat > "${RES_DIR}/values/ic_launcher_background.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#C9122F</color>
+          </resources>
+          XML
+
+          # Splash screen drawable
+          mkdir -p "${RES_DIR}/drawable"
+          convert "${SRC_SPLASH}" -resize 1200x1200 "${RES_DIR}/drawable/splash.png"
+
+      - name: Configure Android app name
+        run: |
+          VALUES_DIR="android/app/src/main/res/values"
+          mkdir -p "${VALUES_DIR}"
+          cat > "${VALUES_DIR}/strings.xml" <<'XML'
+          <?xml version='1.0' encoding='utf-8'?>
+          <resources>
+              <string name="app_name">Nihongo Master</string>
+              <string name="title_activity_main">Nihongo Master</string>
+              <string name="package_name">com.nihongomaster.app</string>
+              <string name="custom_url_scheme">com.nihongomaster.app</string>
+          </resources>
+          XML
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x android/gradlew
+
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK output
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Nihongo-Master-debug.apk
+          ls -lh Nihongo-Master-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nihongo-Master-APK
+          path: Nihongo-Master-debug.apk
+          retention-days: 30
+          if-no-files-found: error

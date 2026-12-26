@@ -1,11 +1,21 @@
-<div align="center">
+# Nihongo Master — Belajar Bahasa Jepang (Android APK & PWA)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Aplikasi belajar bahasa Jepang interaktif dengan **Hiragana**, **Katakana**, **Kanji**, **Kosakata Harian**, **Latihan Menulis**, **Latihan JLPT**, **Budaya Jepang**, dan sistem gamifikasi (XP, Level, Streak, Lencana).
 
-  <h1>Built with AI Studio</h2>
+## Cara Membuat File APK Otomatis di GitHub
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+Project ini sudah dilengkapi **logo APK** (`resources/` & `public/`), **konfigurasi Capacitor Android** (`capacitor.config.ts`), dan **GitHub Actions Workflow** (`.github/workflows/build-apk.yml`).
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+1. **Hubungkan & push project ke GitHub** (bisa lewat tombol **GitHub** di AI Studio).
+2. Buka repository di GitHub, lalu masuk ke tab **Actions**.
+3. Workflow **Build Android APK** akan berjalan otomatis setiap ada push ke branch `main`/`master` (atau klik **Run workflow** secara manual).
+4. Setelah selesai (tanda centang hijau), klik run terbaru lalu unduh **Artifacts → `Nihongo-Master-APK`** untuk mendapatkan file **`Nihongo-Master-debug.apk`** yang siap dipasang di HP Android!
 
-</div>
+## Lokasi Aset Logo & Konfigurasi
+
+- `public/app-logo.png` — Logo aplikasi bulat (tampil di layar pembuka, sidebar, profil)
+- `public/pwa-192x192.png`, `public/pwa-512x512.png`, `public/pwa-maskable-512x512.png` — Ikon PWA & Android
+- `public/apple-touch-icon.png` — Ikon iOS Safari
+- `resources/icon-only.png`, `resources/icon-foreground.png`, `resources/icon-background.png`, `resources/splash.png` — Sumber ikon adaptif & splash screen APK Android
+- `capacitor.config.ts` — Konfigurasi Android (`com.nihongomaster.app`)
+- `.github/workflows/build-apk.yml` — Workflow otomatis build APK di GitHub

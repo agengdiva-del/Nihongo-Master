@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-jp: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #F7F8FA;
+    color: #1E2432;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-jp {
+  font-family: var(--font-jp);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Smooth horizontal scrolling without ugly scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle sakura petal floating animation */
+@keyframes petalDrift {
+  0% {
+    transform: translate3d(0, -6px, 0) rotate(0deg);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(10px, 8px, 0) rotate(14deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(0, -6px, 0) rotate(0deg);
+    opacity: 0.75;
+  }
+}
+
+.animate-petal {
+  animation: petalDrift 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-petal {
+    animation: none;
+  }
+}
