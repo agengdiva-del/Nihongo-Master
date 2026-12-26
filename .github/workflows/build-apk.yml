@@ -147,7 +147,6 @@ jobs:
           path: Nihongo-Master-debug.apk
           retention-days: 30
           if-no-files-found: error
-```[cite: 1]
 
 4. Setelah di-paste, pastikan **tidak ada garis merah bergelombang** di bawah kata `uses:` atau `with:` di editor.
 5. Klik tombol hijau **Commit changes...**, lalu buka tab [Actions](https://github.com/agengdiva-del/Nihongo-Master/actions) untuk memantau proses build APK-nya.
